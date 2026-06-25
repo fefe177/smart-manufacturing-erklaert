@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Manufacturing einfach erklärt — die Fabrik, die mitdenkt</title>
+<meta name="description" content="Was ist ein Smart Manufacturing System? In 5 Minuten verständlich erklärt — ganz ohne Fachchinesisch. Mit Kreislauf-Diagramm, Sensoren, Kern-Elementen und Digital Twin." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-soft: #f4f7fb;
+    --ink: #0d1526;
+    --ink-soft: #41506a;
+    --muted: #6b7a93;
+    --line: #e4eaf2;
+    --brand: #2563eb;
+    --brand-2: #06b6d4;
+    --accent: #f59e0b;
+    --green: #10b981;
+    --navy: #0a1124;
+    --radius: 18px;
+    --shadow: 0 18px 50px -22px rgba(13, 21, 38, 0.35);
+    --shadow-sm: 0 6px 22px -12px rgba(13, 21, 38, 0.30);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    color: var(--ink);
+    background: var(--bg);
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .display {
+    font-family: "Space Grotesk", "Inter", sans-serif;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+
+  p { margin: 0 0 1rem; }
+  a { color: inherit; }
+
+  .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--brand);
+    background: rgba(37, 99, 235, 0.08);
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .eyebrow .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--brand-2);
+    box-shadow: 0 0 0 0 rgba(6, 182, 212, 0.6);
+    animation: ping 2.2s infinite;
+  }
+  @keyframes ping {
+    0%   { box-shadow: 0 0 0 0 rgba(6,182,212,0.55); }
+    70%  { box-shadow: 0 0 0 9px rgba(6,182,212,0); }
+    100% { box-shadow: 0 0 0 0 rgba(6,182,212,0); }
+  }
+
+  /* ---------- NAV ---------- */
+  nav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(10px);
+    background: rgba(255,255,255,0.78);
+    border-bottom: 1px solid var(--line);
+  }
+  .nav-inner {
+    display: flex; align-items: center; justify-content: space-between;
+    height: 64px;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    font-family: "Space Grotesk"; font-weight: 700; font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
+  .brand .logo {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+    display: grid; place-items: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .nav-links { display: flex; gap: 26px; }
+  .nav-links a {
+    text-decoration: none; color: var(--ink-soft);
+    font-size: 0.92rem; font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--brand); }
+  @media (max-width: 760px) { .nav-links { display: none; } }
+
+  /* ---------- HERO ---------- */
+  .hero {
+    position: relative; overflow: hidden;
+    background:
+      radial-gradient(900px 500px at 80% -10%, rgba(6,182,212,0.22), transparent 60%),
+      radial-gradient(700px 500px at 10% 120%, rgba(37,99,235,0.28), transparent 55%),
+      linear-gradient(160deg, #0a1124 0%, #101a37 60%, #0b1430 100%);
+    color: #eaf1ff;
+  }
+  .hero::before {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(900px 500px at 60% 20%, #000 30%, transparent 75%);
+  }
+  .hero-inner {
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 50px;
+    align-items: center;
+    padding: 76px 0 90px;
+  }
+  @media (max-width: 900px) {
+    .hero-inner { grid-template-columns: 1fr; gap: 36px; padding: 54px 0 60px; }
+  }
+  .hero .eyebrow { color: #9fe9ff; background: rgba(6,182,212,0.14); }
+  .hero h1 {
+    font-size: clamp(2.1rem, 5.2vw, 3.5rem);
+    margin: 20px 0 18px;
+  }
+  .hero h1 .grad {
+    background: linear-gradient(100deg, #38bdf8, #818cf8 70%);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead {
+    font-size: clamp(1.02rem, 1.6vw, 1.18rem);
+    color: #c0cbe6; max-width: 36ch;
+  }
+  .cta-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 28px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 9px;
+    padding: 13px 24px; border-radius: 12px;
+    font-weight: 600; font-size: 0.97rem; text-decoration: none;
+    transition: transform .15s ease, box-shadow .2s, background .2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    color: #fff; box-shadow: 0 14px 34px -14px rgba(56,189,248,0.7);
+  }
+  .btn-primary:hover { transform: translateY(-2px); }
+  .btn-ghost {
+    background: rgba(255,255,255,0.06); color: #eaf1ff;
+    border: 1px solid rgba(255,255,255,0.16);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.12); }
+
+  .hero-stats {
+    display: flex; gap: 26px; margin-top: 40px; flex-wrap: wrap;
+  }
+  .hero-stats .s b {
+    font-family: "Space Grotesk"; font-size: 1.5rem; display: block; color: #fff;
+  }
+  .hero-stats .s span { font-size: 0.82rem; color: #9aa8c7; }
+
+  /* Hero visual card */
+  .hero-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 22px;
+    padding: 26px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 30px 80px -30px rgba(0,0,0,0.6);
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section.block { padding: 92px 0; }
+  section.alt { background: var(--bg-soft); }
+  .sec-head { max-width: 680px; margin-bottom: 48px; }
+  .sec-head.center { margin-left: auto; margin-right: auto; text-align: center; }
+  .sec-head h2 { font-size: clamp(1.7rem, 3.4vw, 2.4rem); margin: 14px 0 14px; }
+  .sec-head p { color: var(--ink-soft); font-size: 1.06rem; }
+
+  /* Two-column contrast */
+  .contrast { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+  @media (max-width: 800px) { .contrast { grid-template-columns: 1fr; } }
+  .panel {
+    border-radius: var(--radius); padding: 30px;
+    border: 1px solid var(--line); background: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .panel.old { background: #fbfcfe; }
+  .panel .tag {
+    display: inline-block; font-size: 0.74rem; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    padding: 5px 11px; border-radius: 999px; margin-bottom: 16px;
+  }
+  .panel.old .tag { color: #8a6d3b; background: #fdf3e2; }
+  .panel.smart { border-color: rgba(37,99,235,0.25); box-shadow: 0 22px 50px -24px rgba(37,99,235,0.4); }
+  .panel.smart .tag { color: var(--brand); background: rgba(37,99,235,0.1); }
+  .panel h3 { font-size: 1.25rem; margin-bottom: 12px; }
+  .panel ul { margin: 0; padding-left: 0; list-style: none; }
+  .panel li {
+    position: relative; padding-left: 28px; margin-bottom: 10px;
+    color: var(--ink-soft); font-size: 0.97rem;
+  }
+  .panel li::before {
+    content: ""; position: absolute; left: 0; top: 9px;
+    width: 16px; height: 16px; border-radius: 50%;
+  }
+  .panel.old li::before { background: #fbe6c4; }
+  .panel.old li::after {
+    content: "–"; position: absolute; left: 5px; top: 1px; color: #b9852f; font-weight: 700;
+  }
+  .panel.smart li::before { background: rgba(16,185,129,0.18); }
+  .panel.smart li::after {
+    content: "✓"; position: absolute; left: 3px; top: 1px; color: var(--green); font-weight: 700; font-size: 0.8rem;
+  }
+
+  /* Definition callout */
+  .define {
+    margin-top: 40px;
+    border-radius: var(--radius);
+    padding: 34px 38px;
+    background: linear-gradient(135deg, #0a1124, #16264f);
+    color: #eaf1ff;
+    display: flex; gap: 22px; align-items: flex-start;
+    box-shadow: var(--shadow);
+  }
+  .define .icon {
+    flex: none; width: 50px; height: 50px; border-radius: 14px;
+    background: linear-gradient(135deg, #38bdf8, #2563eb);
+    display: grid; place-items: center;
+  }
+  .define b { color: #fff; }
+  .define .term { color: #8fd9ff; font-weight: 600; }
+
+  /* ---------- LOOP / KÖRPER ---------- */
+  .loop-grid { display: grid; grid-template-columns: 0.95fr 1.05fr; gap: 50px; align-items: center; }
+  @media (max-width: 900px) { .loop-grid { grid-template-columns: 1fr; } }
+  .body-map { display: grid; gap: 14px; }
+  .map-row {
+    display: flex; gap: 16px; align-items: center;
+    background: #fff; border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px 18px; box-shadow: var(--shadow-sm);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .map-row:hover { transform: translateX(4px); box-shadow: var(--shadow); }
+  .map-row .mi {
+    flex: none; width: 46px; height: 46px; border-radius: 12px;
+    display: grid; place-items: center; color: #fff;
+  }
+  .mi.s1 { background: linear-gradient(135deg,#06b6d4,#0891b2); }
+  .mi.s2 { background: linear-gradient(135deg,#6366f1,#4f46e5); }
+  .mi.s3 { background: linear-gradient(135deg,#f59e0b,#ea580c); }
+  .mi.s4 { background: linear-gradient(135deg,#10b981,#059669); }
+  .map-row b { display: block; font-size: 1rem; }
+  .map-row small { color: var(--muted); }
+
+  .loop-stage {
+    background: radial-gradient(circle at 50% 45%, #0f1d3e, #0a1124 70%);
+    border-radius: 24px; padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .loop-stage figcaption {
+    color: #aab8d6; font-size: 0.86rem; text-align: center; margin-top: 6px;
+  }
+  .spin { transform-origin: 250px 250px; animation: spin 14s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .node-label { fill: #eaf1ff; font: 600 15px "Space Grotesk", sans-serif; text-anchor: middle; }
+  .node-sub { fill: #8fa3c9; font: 500 11px "Inter", sans-serif; text-anchor: middle; }
+
+  /* ---------- SENSORS ---------- */
+  .grid-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .grid-cards { grid-template-columns: repeat(2,1fr); } }
+  @media (max-width: 560px) { .grid-cards { grid-template-columns: 1fr; } }
+  .scard {
+    background: #fff; border: 1px solid var(--line); border-radius: 16px;
+    padding: 24px; box-shadow: var(--shadow-sm);
+    transition: transform .2s, box-shadow .2s, border-color .2s;
+  }
+  .scard:hover { transform: translateY(-4px); box-shadow: var(--shadow); border-color: rgba(37,99,235,0.3); }
+  .scard .si {
+    width: 46px; height: 46px; border-radius: 12px; margin-bottom: 16px;
+    display: grid; place-items: center; color: #fff;
+    background: linear-gradient(135deg, var(--brand-2), var(--brand));
+  }
+  .scard h3 { font-size: 1.06rem; margin-bottom: 6px; }
+  .scard p { font-size: 0.93rem; color: var(--ink-soft); margin: 0; }
+  .scard .meas {
+    margin-top: 14px; font-size: 0.8rem; font-weight: 600; color: var(--brand);
+    background: rgba(37,99,235,0.08); display: inline-block;
+    padding: 4px 11px; border-radius: 999px;
+  }
+
+  /* ---------- KERN-ELEMENTE (tiers) ---------- */
+  .tiers { display: grid; gap: 18px; }
+  .tier {
+    border-radius: var(--radius); padding: 28px 30px;
+    border: 1px solid var(--line); background: #fff;
+    box-shadow: var(--shadow-sm);
+    display: grid; grid-template-columns: 220px 1fr; gap: 28px; align-items: center;
+  }
+  @media (max-width: 760px) { .tier { grid-template-columns: 1fr; gap: 16px; } }
+  .tier .tier-head { display: flex; gap: 16px; align-items: center; }
+  .tier .tnum {
+    flex: none; width: 52px; height: 52px; border-radius: 14px;
+    display: grid; place-items: center; color: #fff;
+    font-family: "Space Grotesk"; font-weight: 700; font-size: 1.3rem;
+  }
+  .tier.t1 .tnum { background: linear-gradient(135deg,#f59e0b,#ea580c); }
+  .tier.t2 .tnum { background: linear-gradient(135deg,#06b6d4,#2563eb); }
+  .tier.t3 .tnum { background: linear-gradient(135deg,#6366f1,#7c3aed); }
+  .tier .tier-head b { font-size: 1.12rem; display: block; }
+  .tier .tier-head span { font-size: 0.82rem; color: var(--muted); }
+  .tier .tier-body p { margin: 0 0 10px; color: var(--ink-soft); font-size: 0.97rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    font-size: 0.8rem; font-weight: 500; padding: 5px 12px; border-radius: 999px;
+    background: var(--bg-soft); border: 1px solid var(--line); color: var(--ink-soft);
+  }
+  .tier-arrow { text-align: center; color: var(--muted); font-size: 0.82rem; padding: 2px 0; }
+
+  /* ---------- BENEFITS ---------- */
+  .benefit {
+    background: #fff; border: 1px solid var(--line); border-radius: 18px;
+    padding: 28px; box-shadow: var(--shadow-sm);
+    transition: transform .2s, box-shadow .2s;
+  }
+  .benefit:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+  .benefit .bi {
+    width: 52px; height: 52px; border-radius: 14px; margin-bottom: 18px;
+    display: grid; place-items: center; color: #fff;
+  }
+  .benefit.b1 .bi { background: linear-gradient(135deg,#10b981,#059669); }
+  .benefit.b2 .bi { background: linear-gradient(135deg,#06b6d4,#2563eb); }
+  .benefit.b3 .bi { background: linear-gradient(135deg,#f59e0b,#ea580c); }
+  .benefit h3 { font-size: 1.15rem; margin-bottom: 8px; }
+  .benefit p { font-size: 0.95rem; color: var(--ink-soft); margin: 0; }
+
+  /* ---------- REIFEGRAD ---------- */
+  .maturity { display: grid; grid-template-columns: repeat(3,1fr); gap: 0; position: relative; }
+  @media (max-width: 800px) { .maturity { grid-template-columns: 1fr; } }
+  .mstep { position: relative; padding: 30px 26px; }
+  .mstep:not(:last-child)::after {
+    content: "→"; position: absolute; right: -12px; top: 38px;
+    font-size: 1.4rem; color: var(--brand); z-index: 2;
+  }
+  @media (max-width: 800px) {
+    .mstep:not(:last-child)::after { content: "↓"; right: auto; left: 36px; top: auto; bottom: -16px; }
+  }
+  .mstep .mnum {
+    width: 40px; height: 40px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; font-weight: 700;
+    font-family: "Space Grotesk"; margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--brand), var(--brand-2));
+  }
+  .mstep h3 { font-size: 1.1rem; margin-bottom: 4px; }
+  .mstep .ml { font-size: 0.78rem; font-weight: 600; color: var(--brand-2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+  .mstep p { font-size: 0.92rem; color: var(--ink-soft); margin: 0; }
+  .mstep.is3 { background: #fff; border-radius: 18px; box-shadow: var(--shadow); }
+
+  /* ---------- COMPARE TABLE ---------- */
+  .compare {
+    width: 100%; border-collapse: separate; border-spacing: 0;
+    background: #fff; border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow-sm); border: 1px solid var(--line);
+  }
+  .compare th, .compare td { padding: 16px 20px; text-align: left; font-size: 0.95rem; }
+  .compare thead th { background: var(--navy); color: #eaf1ff; font-family: "Space Grotesk"; font-weight: 600; }
+  .compare thead th:first-child { background: #060b18; }
+  .compare tbody tr:nth-child(even) td { background: var(--bg-soft); }
+  .compare td:first-child { font-weight: 600; color: var(--ink); }
+  .compare td.smart { color: var(--brand); font-weight: 500; }
+  .compare td.old { color: var(--muted); }
+
+  /* ---------- FUNFACT / FOOTER ---------- */
+  .funfact {
+    border-radius: 22px;
+    background: linear-gradient(135deg, #0a1124, #16264f);
+    color: #eaf1ff; padding: 44px;
+    display: flex; gap: 24px; align-items: center;
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 640px) { .funfact { flex-direction: column; text-align: center; } }
+  .funfact .ff-emoji { font-size: 2.6rem; }
+  .funfact h3 { font-size: 1.35rem; margin-bottom: 6px; }
+  .funfact p { color: #bccae6; margin: 0; }
+
+  footer {
+    border-top: 1px solid var(--line); padding: 40px 0;
+    color: var(--muted); font-size: 0.88rem;
+    display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+
+  /* reveal animation */
+  .reveal { opacity: 0; transform: translateY(22px); transition: opacity .7s ease, transform .7s ease; }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; transition: none; }
+    .spin, .eyebrow .dot { animation: none; }
+    html { scroll-behavior: auto; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="wrap nav-inner">
+    <div class="brand">
+      <span class="logo">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/><circle cx="12" cy="16" r="1.5" fill="#fff" stroke="none"/></svg>
+      </span>
+      Smart Manufacturing
+    </div>
+    <div class="nav-links">
+      <a href="#was">Was ist das?</a>
+      <a href="#kreislauf">Der Kreislauf</a>
+      <a href="#sensoren">Sensoren</a>
+      <a href="#elemente">Kern-Elemente</a>
+      <a href="#reifegrad">Reifegrad</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <span class="eyebrow"><span class="dot"></span> Industrie 4.0 · einfach erklärt</span>
+      <h1>Die Fabrik, die <span class="grad">mitdenkt</span>.</h1>
+      <p class="lead">Stell dir eine Fabrik vor, die sich selbst beobachtet, aus Daten lernt und dabei immer besser wird. Hier verstehst du in 5 Minuten, was ein <b>Smart Manufacturing System</b> ist — ganz ohne Fachchinesisch.</p>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="#was">Los geht's
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#kreislauf">Direkt zum Kreislauf</a>
+      </div>
+      <div class="hero-stats">
+        <div class="s"><b>24/7</b><span>misst &amp; entscheidet selbst</span></div>
+        <div class="s"><b>Echtzeit</b><span>Daten statt Bauchgefühl</span></div>
+        <div class="s"><b>🇩🇪 Made</b><span>Begriff „Industrie 4.0"</span></div>
+      </div>
+    </div>
+
+    <!-- Hero visual: mini loop preview -->
+    <div class="hero-card">
+      <svg viewBox="0 0 380 300" width="100%" role="img" aria-label="Vorschau des Fabrik-Kreislaufs">
+        <defs>
+          <linearGradient id="hg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/>
+          </linearGradient>
+        </defs>
+        <!-- connecting flow -->
+        <path d="M70 90 C 150 30, 230 30, 310 90" fill="none" stroke="url(#hg)" stroke-width="2.5" stroke-dasharray="6 7" opacity="0.7"/>
+        <path d="M310 110 C 310 180, 190 210, 70 200 L 70 110" fill="none" stroke="url(#hg)" stroke-width="2.5" stroke-dasharray="6 7" opacity="0.5"/>
+        <!-- nodes -->
+        <g text-anchor="middle" font-family="Space Grotesk, sans-serif">
+          <g transform="translate(70,90)">
+            <circle r="34" fill="rgba(6,182,212,0.16)" stroke="#22d3ee" stroke-width="1.5"/>
+            <text y="-2" fill="#cffafe" font-size="13" font-weight="600">Sensoren</text>
+            <text y="14" fill="#7dd3fc" font-size="10">messen</text>
+          </g>
+          <g transform="translate(310,90)">
+            <circle r="34" fill="rgba(99,102,241,0.18)" stroke="#818cf8" stroke-width="1.5"/>
+            <text y="-2" fill="#e0e7ff" font-size="14" font-weight="600">KI</text>
+            <text y="14" fill="#a5b4fc" font-size="10">entscheidet</text>
+          </g>
+          <g transform="translate(190,205)">
+            <circle r="34" fill="rgba(245,158,11,0.18)" stroke="#fbbf24" stroke-width="1.5"/>
+            <text y="-2" fill="#fef3c7" font-size="13" font-weight="600">Maschine</text>
+            <text y="14" fill="#fcd34d" font-size="10">handelt</text>
+          </g>
+        </g>
+      </svg>
+      <p style="color:#9fb0d4;font-size:.82rem;text-align:center;margin:.6rem 0 0;">Messen → Entscheiden → Handeln → wieder messen.</p>
+    </div>
+  </div>
+</header>
+
+<!-- WAS IST DAS -->
+<section class="block" id="was">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Der Einstieg</span>
+      <h2>Fangen wir ganz normal an.</h2>
+      <p>Um zu verstehen, was „smart" bedeutet, schauen wir erst auf eine <b>ganz gewöhnliche Fabrik</b> — und dann auf den Unterschied.</p>
+    </div>
+
+    <div class="contrast">
+      <div class="panel old reveal">
+        <span class="tag">Klassische Fabrik</span>
+        <h3>Macht stur, was man ihr sagt</h3>
+        <ul>
+          <li>Maschinen stehen nebeneinander und arbeiten für sich</li>
+          <li>Ein Mensch drückt den Knopf, die Maschine macht ihr Ding</li>
+          <li>Geht etwas kaputt, merkt man es oft erst, wenn alles still steht</li>
+          <li>Entscheidungen beruhen auf Erfahrung und Bauchgefühl</li>
+        </ul>
+      </div>
+      <div class="panel smart reveal">
+        <span class="tag">Smarte Fabrik</span>
+        <h3>Beobachtet sich selbst &amp; denkt mit</h3>
+        <ul>
+          <li>Maschinen, Sensoren und Computer sind alle vernetzt</li>
+          <li>Sie tauschen ununterbrochen Daten aus — in Echtzeit</li>
+          <li>Probleme werden erkannt, <i>bevor</i> etwas kaputtgeht</li>
+          <li>Das System trifft auf Basis der Daten selbst Entscheidungen</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="define reveal">
+      <span class="icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2Z"/><path d="M9 21h6"/></svg>
+      </span>
+      <div>
+        <p style="margin:0 0 6px;"><b>Kurz gesagt:</b> Ein <span class="term">Smart Manufacturing System</span> ist eine vernetzte Fabrik, die Daten sammelt, daraus lernt und sich selbst optimiert.</p>
+        <p style="margin:0;color:#aebbd9;font-size:.93rem;">Auf Deutsch: <i>intelligente Fertigung</i> — ein zentraler Baustein von <i>Industrie 4.0</i>.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KREISLAUF / KÖRPER -->
+<section class="block alt" id="kreislauf">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Das Herzstück</span>
+      <h2>Am einfachsten: ein Vergleich mit dem Körper.</h2>
+      <p>Eine smarte Fabrik funktioniert wie ein lebender Organismus — und der eigentliche Clou ist, dass alles <b>im Kreis läuft</b>.</p>
+    </div>
+
+    <div class="loop-grid">
+      <!-- Körper-Zuordnung -->
+      <div class="body-map reveal">
+        <div class="map-row">
+          <span class="mi s1">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </span>
+          <div><b>Sensoren = Sinnesorgane</b><small>Augen, Ohren, Haut — sie nehmen wahr, was passiert</small></div>
+        </div>
+        <div class="map-row">
+          <span class="mi s2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3"/></svg>
+          </span>
+          <div><b>KI &amp; Software = Gehirn</b><small>denkt nach, rechnet und entscheidet</small></div>
+        </div>
+        <div class="map-row">
+          <span class="mi s3">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          </span>
+          <div><b>Maschinen &amp; Roboter = Muskeln</b><small>setzen die Entscheidungen in die Tat um</small></div>
+        </div>
+        <div class="map-row">
+          <span class="mi s4">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
+          </span>
+          <div><b>Vernetzung = Nervensystem</b><small>verbindet alles und leitet Signale weiter</small></div>
+        </div>
+      </div>
+
+      <!-- Animierter Kreislauf -->
+      <figure class="loop-stage reveal" style="margin:0;">
+        <svg viewBox="0 0 500 520" width="100%" role="img" aria-label="Selbst-optimierender Kreislauf: Sensoren messen, KI entscheidet, Maschinen handeln, dann wieder messen">
+          <defs>
+            <linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#38bdf8"/>
+              <stop offset="0.5" stop-color="#6366f1"/>
+              <stop offset="1" stop-color="#f59e0b"/>
+            </linearGradient>
+            <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#38bdf8" stop-opacity="0.9"/>
+              <stop offset="1" stop-color="#38bdf8" stop-opacity="0"/>
+            </radialGradient>
+            <marker id="arrow" markerWidth="10" markerHeight="10" refX="6" refY="3" orient="auto">
+              <path d="M0,0 L6,3 L0,6 Z" fill="#6366f1"/>
+            </marker>
+          </defs>
+
+          <!-- base ring -->
+          <circle cx="250" cy="250" r="170" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="2"/>
+
+          <!-- rotating energy ring -->
+          <g class="spin">
+            <circle cx="250" cy="250" r="170" fill="none" stroke="url(#ring)" stroke-width="4"
+                    stroke-linecap="round" stroke-dasharray="40 70" opacity="0.9"/>
+          </g>
+
+          <!-- travelling glow dot -->
+          <circle r="26" fill="url(#glow)">
+            <animateMotion dur="6s" repeatCount="indefinite"
+              path="M250,80 A170,170 0 1,1 250,420 A170,170 0 1,1 250,80"/>
+          </circle>
+          <circle r="6" fill="#e0f2fe">
+            <animateMotion dur="6s" repeatCount="indefinite"
+              path="M250,80 A170,170 0 1,1 250,420 A170,170 0 1,1 250,80"/>
+          </circle>
+
+          <!-- NODE 1: Sensoren (top) -->
+          <g transform="translate(250,80)">
+            <circle r="50" fill="#0c1730" stroke="#22d3ee" stroke-width="2"/>
+            <circle r="50" fill="rgba(34,211,238,0.10)"/>
+            <g transform="translate(-12,-22)" stroke="#67e8f9" stroke-width="2" fill="none" stroke-linecap="round">
+              <path d="M2 14s3-6 10-6 10 6 10 6-3 6-10 6-10-6-10-6Z"/><circle cx="12" cy="14" r="2.5" fill="#67e8f9" stroke="none"/>
+            </g>
+            <text class="node-label" y="22">Sensoren</text>
+            <text class="node-sub" y="38">messen</text>
+          </g>
+
+          <!-- NODE 2: KI (bottom-right) -->
+          <g transform="translate(397,335)">
+            <circle r="50" fill="#0c1730" stroke="#818cf8" stroke-width="2"/>
+            <circle r="50" fill="rgba(99,102,241,0.10)"/>
+            <g transform="translate(-11,-23)" stroke="#a5b4fc" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="16" height="16" rx="2"/><path d="M6 0v3M11 0v3M16 0v3M6 19v3M11 19v3M16 19v3M0 6h3M0 11h3M0 16h3M19 6h3M19 11h3M19 16h3"/>
+            </g>
+            <text class="node-label" y="22">KI / Gehirn</text>
+            <text class="node-sub" y="38">entscheidet</text>
+          </g>
+
+          <!-- NODE 3: Maschinen (bottom-left) -->
+          <g transform="translate(103,335)">
+            <circle r="50" fill="#0c1730" stroke="#fbbf24" stroke-width="2"/>
+            <circle r="50" fill="rgba(245,158,11,0.10)"/>
+            <g transform="translate(-12,-22)" stroke="#fcd34d" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3.5"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4 4l3 3M17 17l3 3M20 4l-3 3M7 17l-3 3"/>
+            </g>
+            <text class="node-label" y="22">Maschinen</text>
+            <text class="node-sub" y="38">handeln</text>
+          </g>
+
+          <!-- center label -->
+          <g transform="translate(250,250)" text-anchor="middle">
+            <text y="-6" fill="#eaf1ff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20">Der Regelkreis</text>
+            <text y="18" fill="#8fa3c9" font-family="Inter, sans-serif" font-size="12">optimiert sich</text>
+            <text y="34" fill="#8fa3c9" font-family="Inter, sans-serif" font-size="12">ununterbrochen selbst</text>
+          </g>
+        </svg>
+        <figcaption>Die Maschinen verändern etwas → die Sensoren messen das Ergebnis sofort → die KI rechnet neu. So wird das System von allein immer besser.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- SENSOREN -->
+<section class="block" id="sensoren">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Die Sinnesorgane</span>
+      <h2>Welche Sensoren stecken drin — und was messen sie?</h2>
+      <p>Sensoren sind die Augen und Ohren der Fabrik. Erst sie liefern die Daten, aus denen die KI überhaupt etwas lernen kann. Die wichtigsten Typen:</p>
+    </div>
+
+    <div class="grid-cards">
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg></div>
+        <h3>Temperatur</h3>
+        <p>Wie heiß ist eine Maschine, ein Werkzeug oder das Material? Warnt vor Überhitzung.</p>
+        <span class="meas">misst: °C / Wärme</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h3l3-8 4 16 3-8h5"/></svg></div>
+        <h3>Vibration &amp; Schwingung</h3>
+        <p>Spürt feinstes Zittern. Ungewöhnliche Vibrationen verraten Lagerverschleiß — der Klassiker für Frühwarnung.</p>
+        <span class="meas">misst: Schwingungen</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v6"/><circle cx="12" cy="14" r="8"/><path d="M12 14l4-3"/></svg></div>
+        <h3>Druck</h3>
+        <p>Überwacht Hydraulik, Pneumatik oder den Spritzdruck beim Formen von Teilen.</p>
+        <span class="meas">misst: bar / Druck</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h12a4 4 0 0 1 0 8H8"/><path d="M3 12h9a3 3 0 0 0 0-6"/><path d="M6 17l-3 0"/></svg></div>
+        <h3>Durchfluss &amp; Füllstand</h3>
+        <p>Wie viel Kühlmittel, Luft oder Material fließt durch — und ist der Vorrat noch voll genug?</p>
+        <span class="meas">misst: Menge / Liter</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Kamera &amp; Optik (Vision)</h3>
+        <p>„Sieht" jedes Teil und erkennt Kratzer, falsche Maße oder Fehler in Echtzeit — Qualitätskontrolle ohne Hinschauen.</p>
+        <span class="meas">misst: Bild / Qualität</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"/><circle cx="12" cy="14" r="8"/><path d="M12 14l3-3"/></svg></div>
+        <h3>Position &amp; Näherung</h3>
+        <p>Wo genau steht eine Achse, ein Roboterarm oder ein Werkstück? Grundlage für jede präzise Bewegung.</p>
+        <span class="meas">misst: Lage / Weg</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 0 1 14 0"/><path d="M2 12a10 10 0 0 1 20 0"/><circle cx="12" cy="12" r="1.5" fill="#fff" stroke="none"/></svg></div>
+        <h3>Akustik &amp; Geräusch</h3>
+        <p>Hört auf untypische Geräusche — ein Quietschen oder Klopfen kann auf ein Problem hindeuten.</p>
+        <span class="meas">misst: Schall</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h7l-1 8 10-12h-7l1-8Z"/></svg></div>
+        <h3>Strom &amp; Energie</h3>
+        <p>Wie viel Leistung zieht eine Maschine? Zeigt Effizienz und verrät, wenn etwas mehr verbraucht als normal.</p>
+        <span class="meas">misst: kW / Verbrauch</span>
+      </div>
+      <div class="scard reveal">
+        <div class="si"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a7 7 0 0 0-4 12.7V17a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2v-2.3A7 7 0 0 0 12 2Z"/><circle cx="12" cy="9" r="2"/></svg></div>
+        <h3>Kraft &amp; Drehmoment</h3>
+        <p>Mit wie viel Kraft wird gepresst oder eine Schraube angezogen? Sichert, dass jeder Schritt exakt stimmt.</p>
+        <span class="meas">misst: N / Nm</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- KERN-ELEMENTE -->
+<section class="block alt" id="elemente">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Der Aufbau</span>
+      <h2>Die Kern-Elemente — in 3 Ebenen.</h2>
+      <p>Eine smarte Fabrik baut sich von unten nach oben auf: vom handfesten Boden über die „smarte" Schicht bis zu den Entscheidungen ganz oben.</p>
+    </div>
+
+    <div class="tiers">
+      <div class="tier t3 reveal">
+        <div class="tier-head">
+          <span class="tnum">3</span>
+          <div><b>Entscheiden</b><span>Das Köpfchen oben</span></div>
+        </div>
+        <div class="tier-body">
+          <p>Planung und Steuerung: <i>Was</i> wird <i>wann</i> in welcher Menge produziert — und in welcher Reihenfolge laufen die Aufträge über die Maschinen?</p>
+          <div class="chips"><span class="chip">Planung (langfristig)</span><span class="chip">Auftrags-Reihenfolge</span><span class="chip">Auto-Scheduling</span></div>
+        </div>
+      </div>
+      <div class="tier-arrow reveal">▲ Befehle gehen runter · Daten kommen rauf ▼</div>
+      <div class="tier t2 reveal">
+        <div class="tier-head">
+          <span class="tnum">2</span>
+          <div><b>Verstehen</b><span>Was es „smart" macht</span></div>
+        </div>
+        <div class="tier-body">
+          <p>Die entscheidende Schicht: Sensoren &amp; Vernetzung sammeln die Daten, KI &amp; Analyse machen daraus Entscheidungen. <b>Ohne sie</b> hast du nur teure Automatisierung — keine smarte Fabrik.</p>
+          <div class="chips"><span class="chip">Sensoren &amp; IIoT</span><span class="chip">Vernetzung</span><span class="chip">KI &amp; Analyse</span></div>
+        </div>
+      </div>
+      <div class="tier-arrow reveal">▲ Befehle gehen runter · Daten kommen rauf ▼</div>
+      <div class="tier t1 reveal">
+        <div class="tier-head">
+          <span class="tnum">1</span>
+          <div><b>Anpacken</b><span>Der Hallenboden</span></div>
+        </div>
+        <div class="tier-body">
+          <p>Das Physische, das du anfassen kannst: Rohmaterial plus die Maschinen, die es bearbeiten — der Standard-Stack aus Robotern und mobilen Helfern.</p>
+          <div class="chips"><span class="chip">Rohmaterial</span><span class="chip">6-Achs-Roboter</span><span class="chip">Cobots</span><span class="chip">Linearsysteme</span><span class="chip">AMR (mobile Roboter)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- NUTZEN -->
+<section class="block" id="nutzen">
+  <div class="wrap">
+    <div class="sec-head center reveal">
+      <span class="eyebrow">Der Nutzen</span>
+      <h2>Was bringt das im Alltag?</h2>
+      <p>Aus der Theorie wird hier konkreter, spürbarer Nutzen:</p>
+    </div>
+
+    <div class="grid-cards">
+      <div class="benefit b1 reveal">
+        <div class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2 6 4-12 2 6h6"/></svg></div>
+        <h3>Vorausschauende Wartung</h3>
+        <p>Das System erkennt an ungewöhnlichen Vibrationen, dass ein Motor bald ausfällt — und meldet das, <b>bevor</b> etwas kaputtgeht und die Produktion still steht.</p>
+      </div>
+      <div class="benefit b2 reveal">
+        <div class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+        <h3>Automatische Qualität</h3>
+        <p>KI-Kameras erkennen fehlerhafte Teile in Echtzeit und sortieren sie aus — ganz ohne dass ein Mensch jedes Stück prüfen muss.</p>
+      </div>
+      <div class="benefit b3 reveal">
+        <div class="bi"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg></div>
+        <h3>Selbst-Optimierung</h3>
+        <p>Die Produktion passt sich von allein an — an die Nachfrage, das verfügbare Material oder sogar die aktuellen Stromkosten.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REIFEGRAD / DIGITAL TWIN -->
+<section class="block alt" id="reifegrad">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Die Königsdisziplin</span>
+      <h2>Der digitale Zwilling — in 3 Stufen.</h2>
+      <p>Ein <b>digitaler Zwilling</b> ist ein virtuelles Abbild einer echten Maschine oder Linie. Er entsteht aber nicht auf einen Schlag, sondern reift in drei Stufen — von der bloßen Zeichnung bis zum echten Gegenstück, das zurücksteuern kann.</p>
+    </div>
+
+    <div class="maturity">
+      <div class="mstep reveal">
+        <div class="mnum">1</div>
+        <div class="ml">Digitales Modell</div>
+        <h3>Die Zeichnung</h3>
+        <p>Ein virtuelles Abbild — aber ohne Live-Verbindung. Ändert sich etwas in der echten Maschine, musst du das Modell <b>von Hand</b> nachziehen.</p>
+      </div>
+      <div class="mstep reveal">
+        <div class="mnum">2</div>
+        <div class="ml">Digitaler Schatten</div>
+        <h3>Der Spiegel</h3>
+        <p>Eine Einbahnstraße: Die echte Maschine aktualisiert das virtuelle Abbild automatisch in Echtzeit — wie ein Spiegel. Aber nur in <b>eine</b> Richtung.</p>
+      </div>
+      <div class="mstep is3 reveal">
+        <div class="mnum">3</div>
+        <div class="ml">Digitaler Zwilling</div>
+        <h3>Das echte Gegenstück</h3>
+        <p>Beide Richtungen: Das Abbild spiegelt nicht nur die Realität, es kann auch <b>zurücksteuern</b> und die echte Maschine anpassen. Damit schließt sich der Kreis.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VERGLEICH -->
+<section class="block" id="vergleich">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">Der Unterschied auf einen Blick</span>
+      <h2>Klassisch vs. smart.</h2>
+    </div>
+    <div class="reveal" style="overflow-x:auto;">
+      <table class="compare">
+        <thead>
+          <tr><th>Worum geht's</th><th>Klassische Fabrik</th><th>Smarte Fabrik</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Verhalten</td><td class="old">Führt stur aus, was man sagt</td><td class="smart">Beobachtet sich selbst &amp; denkt mit</td></tr>
+          <tr><td>Daten</td><td class="old">Werden von Hand erfasst</td><td class="smart">Fließen automatisch &amp; in Echtzeit</td></tr>
+          <tr><td>Probleme</td><td class="old">Fallen erst beim Stillstand auf</td><td class="smart">Werden vorher erkannt &amp; gemeldet</td></tr>
+          <tr><td>Entscheidungen</td><td class="old">Erfahrung &amp; Bauchgefühl</td><td class="smart">Datenbasiert, oft automatisch</td></tr>
+          <tr><td>Verbesserung</td><td class="old">Bleibt, wie sie ist</td><td class="smart">Wird laufend von allein besser</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- FUNFACT -->
+<section class="block alt">
+  <div class="wrap">
+    <div class="funfact reveal">
+      <div class="ff-emoji">🇩🇪</div>
+      <div>
+        <h3>Kleiner Fun Fact</h3>
+        <p>Der Begriff „Industrie 4.0" stammt ursprünglich aus Deutschland — er wurde dort als Zukunftsprojekt geprägt und ist heute weltweit gebräuchlich.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrap" style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;width:100%;">
+    <span>Smart Manufacturing — einfach erklärt.</span>
+    <span>Eine vernetzte Fabrik, die misst, lernt und sich selbst optimiert.</span>
+  </div>
+</footer>
+
+<script>
+  // Reveal-on-scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+</script>
+</body>
+</html>
